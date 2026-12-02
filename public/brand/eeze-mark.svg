@@ -1,0 +1,5 @@
+<!-- PLACEHOLDER brand mark — replace with the official Eeze logo mark (keep the filename). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#635BFF"/>
+  <path d="M20 22h24M20 32h18M20 42h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+</svg>

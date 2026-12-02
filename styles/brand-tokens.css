@@ -1,0 +1,55 @@
+/* ==========================================================================
+   EEZE BRAND TOKENS — single source of truth for EezeLab's visual identity
+   --------------------------------------------------------------------------
+   Map every value below 1:1 to the official Eeze design tokens from
+   git.eeze.com/ai-resources/eeze-skills → plugins/eeze-branding/README.md.
+
+   • Colours are written as space-separated RGB channels ("R G B") so Tailwind
+     can apply opacity, e.g. `bg-brand/10`. Convert a hex like #635BFF to
+     "99 91 255".
+   • Every Tailwind colour used in the app (bg-brand, text-ink, border-line …)
+     reads from these variables — change them here and the whole UI follows.
+   • Logo: replace /public/brand/eeze-logo.svg (and eeze-mark.svg) with the
+     official files. Components reference them via --brand-logo-* below.
+   ========================================================================== */
+
+:root {
+  /* ── Core brand ─────────────────────────────────────────────── */
+  --brand-primary: 99 91 255;          /* PLACEHOLDER → Eeze Primary        */
+  --brand-primary-hover: 79 70 229;    /* PLACEHOLDER → Eeze Primary / hover */
+  --brand-primary-contrast: 255 255 255; /* text colour on primary          */
+  --brand-accent: 0 200 160;           /* PLACEHOLDER → Eeze Secondary/Accent */
+
+  /* ── Neutrals ───────────────────────────────────────────────── */
+  --brand-ink: 17 19 38;               /* headings & primary text           */
+  --brand-ink-soft: 55 60 85;          /* body text                         */
+  --brand-muted: 106 112 138;          /* secondary text, captions          */
+  --brand-line: 226 228 238;           /* borders & dividers                */
+  --brand-surface: 255 255 255;        /* cards, panels                     */
+  --brand-canvas: 245 246 251;         /* app background                    */
+  --brand-night: 12 13 28;             /* dark surfaces (task overlay)      */
+
+  /* ── Semantic ───────────────────────────────────────────────── */
+  --brand-success: 22 163 106;
+  --brand-warning: 217 140 0;
+  --brand-danger: 220 52 69;
+  --brand-info: 37 120 235;
+
+  /* ── Typography ─────────────────────────────────────────────── */
+  /* PLACEHOLDER → Eeze brand typefaces. Load web fonts in app/layout.jsx. */
+  --font-brand: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* ── Shape & depth ──────────────────────────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(17 19 38 / 0.04), 0 4px 16px rgb(17 19 38 / 0.06);
+  --shadow-float: 0 12px 40px rgb(12 13 28 / 0.28);
+
+  /* ── Logo assets ────────────────────────────────────────────── */
+  --brand-logo-full: url('/brand/eeze-logo.svg');
+  --brand-logo-mark: url('/brand/eeze-mark.svg');
+}
