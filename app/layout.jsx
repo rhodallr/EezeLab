@@ -1,4 +1,6 @@
 import './globals.css';
+import SetupNotice from '@/components/SetupNotice';
+import { getMissingConfig } from '@/lib/supabase/env';
 
 export const metadata = {
   title: {
@@ -17,9 +19,10 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }) {
+  const missing = getMissingConfig();
   return (
     <html lang="en">
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-screen">{missing.length ? <SetupNotice missing={missing} /> : children}</body>
     </html>
   );
 }

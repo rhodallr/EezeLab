@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { ArrowRight, Clock3, FileCode2, ListChecks, ShieldCheck } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { createClient } from '@/lib/supabase/server';
+import { getMissingConfig } from '@/lib/supabase/env';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,7 @@ const FEATURES = [
 ];
 
 export default async function HomePage() {
+  if (getMissingConfig().length) return null; // root layout shows the setup screen
   const supabase = createClient();
   const {
     data: { user },

@@ -5,6 +5,7 @@ import UnavailableScreen from '@/components/UnavailableScreen';
 import { getStudyAvailability } from '@/lib/availability';
 import { createRenderToken, hasValidPasscodeCookie, readSessionCookie } from '@/lib/signing';
 import { createAdminClient, getCurrentAccess } from '@/lib/supabase/server';
+import { getMissingConfig } from '@/lib/supabase/env';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +34,7 @@ async function loadTasks(admin, studyId) {
  */
 export default async function ParticipantTestPage({ params, searchParams }) {
   const { shareId } = params;
+  if (getMissingConfig().length) return null; // root layout shows the setup screen
   const admin = createAdminClient();
 
   const { data: study } = await admin.from('studies').select(STUDY_COLUMNS).eq('share_id', shareId).maybeSingle();

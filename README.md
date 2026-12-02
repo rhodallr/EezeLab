@@ -129,10 +129,14 @@ git push -u origin main
    | Name | Value |
    | --- | --- |
    | `NEXT_PUBLIC_SUPABASE_URL` | from Supabase |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | from Supabase |
-   | `SUPABASE_SERVICE_ROLE_KEY` | from Supabase (secret) |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` *or* `NEXT_PUBLIC_SUPABASE_ANON_KEY` | from Supabase |
+   | `SUPABASE_SECRET_KEY` *or* `SUPABASE_SERVICE_ROLE_KEY` | from Supabase (secret) |
    | `EEZELAB_SIGNING_SECRET` | a long random string, e.g. from `openssl rand -base64 32` or a password generator |
-   | `NEXT_PUBLIC_SITE_URL` | your Vercel URL, e.g. `https://eezelab.vercel.app` (you can add this after the first deploy, then redeploy) |
+   | `NEXT_PUBLIC_SITE_URL` | your production URL, e.g. `https://eeze-lab.vercel.app` (optional on Vercel) |
+
+   > If you connected Supabase through the **Supabase ↔ Vercel integration**, the Supabase variables are added automatically. You only need to add `EEZELAB_SIGNING_SECRET` and `NEXT_PUBLIC_SITE_URL`.
+   >
+   > **Changed a variable? Redeploy.** Values starting with `NEXT_PUBLIC_` are baked in when the site is built, so a change only takes effect after a new deployment. Until the Supabase variables are set, the site shows a “Finish connecting Supabase” screen that lists what’s missing.
 
 3. Click **Deploy**. From now on, every push to `main` redeploys automatically.
 

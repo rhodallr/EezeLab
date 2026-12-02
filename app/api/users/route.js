@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient, getCurrentAccess } from '@/lib/supabase/server';
+import { getSiteUrl } from '@/lib/supabase/env';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,7 @@ async function requireManager() {
 }
 
 function siteOrigin(request) {
-  return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || new URL(request.url).origin;
+  return getSiteUrl(new URL(request.url).origin);
 }
 
 // POST /api/users — invite a team member
