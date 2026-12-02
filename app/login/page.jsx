@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertCircle, CheckCircle2, Loader2, Lock, Mail, User } from 'lucide-react';
 import Logo from '@/components/Logo';
@@ -26,7 +26,9 @@ const MODES = {
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const [supabase] = useState(() => createClient());
+  // Created on first use (in the browser), never during the build-time prerender.
+  const clientRef = useRef(null);
+  const getSupabase = () => (clientRef.current ??= createClient());
 
   const next = (() => {
     const n = params.get('next');
@@ -57,7 +59,7 @@ function LoginForm() {
 
     try {
       if (mode === 'signin') {
-        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+        const { error: err } = await getSupabase().auth.signInWithPassword({ email, password });
         if (err) throw err;
         router.replace(next);
         router.refresh();
@@ -65,7 +67,7 @@ function LoginForm() {
       }
 
       if (mode === 'signup') {
-        const { data, error: err } = await supabase.auth.signUp({
+        const { data, error: err } = await getSupabase().auth.signUp({
           email,
           password,
           options: {
@@ -85,7 +87,7 @@ function LoginForm() {
       }
 
       if (mode === 'reset') {
-        const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
+        const { error: err } = await getSupabase().auth.resetPasswordForEmail(email, {
           redirectTo: `${origin}/auth/callback?next=/auth/set-password`,
         });
         if (err) throw err;
@@ -106,7 +108,7 @@ function LoginForm() {
   async function handleGoogle() {
     setBusy(true);
     setError('');
-    const { error: err } = await supabase.auth.signInWithOAuth({
+    const { error: err } = await getSupabase().auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
     });

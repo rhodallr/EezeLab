@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, KeyRound, Loader2 } from 'lucide-react';
 import Logo from '@/components/Logo';
@@ -12,7 +12,9 @@ import { createClient } from '@/lib/supabase/client';
  */
 export default function SetPasswordPage() {
   const router = useRouter();
-  const [supabase] = useState(() => createClient());
+  // Created on first use (in the browser), never during the build-time prerender.
+  const clientRef = useRef(null);
+  const getSupabase = () => (clientRef.current ??= createClient());
   const [ready, setReady] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,12 +33,12 @@ export default function SetPasswordPage() {
       if (hashError) {
         setError(hashError);
       } else if (accessToken && refreshToken) {
-        const { error: err } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+        const { error: err } = await getSupabase().auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
         if (err) setError(err.message);
         window.history.replaceState(null, '', window.location.pathname);
       }
 
-      const { data } = await supabase.auth.getUser();
+      const { data } = await getSupabase().auth.getUser();
       if (cancelled) return;
       if (!data.user) {
         setError((prev) => prev || 'This link is invalid or has expired. Ask your admin to resend the invite, or reset your password from the sign-in page.');
@@ -48,7 +50,8 @@ export default function SetPasswordPage() {
     return () => {
       cancelled = true;
     };
-  }, [supabase]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -56,7 +59,7 @@ export default function SetPasswordPage() {
     if (password.length < 8) return setError('Use at least 8 characters.');
     if (password !== confirm) return setError('Passwords don’t match.');
     setBusy(true);
-    const { error: err } = await supabase.auth.updateUser({ password });
+    const { error: err } = await getSupabase().auth.updateUser({ password });
     setBusy(false);
     if (err) return setError(err.message);
     router.replace('/dashboard');
