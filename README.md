@@ -44,7 +44,9 @@ EezeLab is an internal user-testing sandbox for UX researchers and designers. Up
 | Invite people, change Researcher/Viewer roles | ✅ | ✅ | — | — |
 | Grant the Admin role, change or remove Admins | ✅ | — | — | — |
 
-The **first person to sign up becomes the Owner**. After that, only people who have been invited can get in. Anyone else who signs up sees a “You don’t have access yet” screen.
+The **first person to sign up becomes the Owner**. After that, **anyone with a confirmed `@eeze.com` email gets in automatically as a Researcher**, with no invite needed. People on other domains need an invite from an Owner or Admin; until then they see a “You don’t have access yet” screen.
+
+To change the allowed domains or the default role, edit `allowed_signup_domains()` / `domain_default_role()` in `supabase/schema.sql` and run the file again.
 
 ---
 

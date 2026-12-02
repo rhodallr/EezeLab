@@ -128,7 +128,7 @@ function LoginForm() {
         <h1 className="text-xl font-bold">{MODES[mode].title}</h1>
         <p className="mt-1.5 text-sm text-muted">
           {mode === 'signup'
-            ? 'You can create an account if a team admin has invited your email address.'
+            ? 'Use your @eeze.com email — you’ll get access as soon as you confirm it.'
             : mode === 'reset'
               ? 'We’ll email you a secure link to choose a new password.'
               : 'Research workspace for the Eeze product team.'}

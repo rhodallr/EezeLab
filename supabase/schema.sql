@@ -9,6 +9,7 @@
 --   2. Tables: users_access, studies, study_secrets, study_tasks, participant_sessions
 --   3. Helper functions (roles, permissions, share IDs)
 --   4. Triggers (timestamps, column protection, auth user linking)
+--  4b. Company-domain access (confirmed @eeze.com users get in automatically)
 --   5. RPCs (passcodes, participant sessions, link regeneration)
 --   6. Row Level Security policies
 --   7. Storage bucket + storage policies for uploaded HTML prototypes
@@ -259,7 +260,7 @@ create trigger users_access_prepare before insert on public.users_access
   for each row execute function public.prepare_users_access();
 
 -- When someone signs up: link them to their invite, or make the very first user the Owner.
--- Uninvited sign-ups get no access row and see a "no access" screen.
+-- Other sign-ups get access via company-domain rules (section 4b) once confirmed.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -280,6 +281,11 @@ begin
     values (new.id, lower(new.email), v_name, 'owner');
   end if;
 
+  -- Google sign-ins arrive already confirmed: apply company-domain access now.
+  if new.email_confirmed_at is not null then
+    perform public.grant_domain_access(new.id);
+  end if;
+
   return new;
 end;
 $$;
@@ -287,6 +293,115 @@ $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
+
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 4b. COMPANY-DOMAIN ACCESS
+--     Anyone who signs up with a CONFIRMED email on an allowed domain gets in
+--     automatically with the default role below — no invite needed.
+--     To change the domains or default role, edit these two functions and re-run.
+-- ─────────────────────────────────────────────────────────────────────────────
+create or replace function public.allowed_signup_domains()
+returns text[]
+language sql
+immutable
+set search_path = ''
+as $$
+  select array['eeze.com'];
+$$;
+
+create or replace function public.domain_default_role()
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select 'researcher';   -- 'researcher' can create studies; use 'viewer' for read-only
+$$;
+
+-- Gives a confirmed user access if their email domain is allowed.
+-- Returns their role, or null if they don't qualify.
+create or replace function public.grant_domain_access(p_user_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user  auth.users%rowtype;
+  v_email text;
+  v_role  text;
+begin
+  select * into v_user from auth.users where id = p_user_id;
+  if not found or v_user.email is null then
+    return null;
+  end if;
+  v_email := lower(v_user.email);
+
+  -- Already on the team (or invited by email)? Link and return the role.
+  update public.users_access set user_id = v_user.id
+   where email = v_email and user_id is null;
+  select role into v_role from public.users_access where user_id = v_user.id;
+  if v_role is not null then
+    return v_role;
+  end if;
+
+  if v_user.email_confirmed_at is null then
+    return null;
+  end if;
+  if split_part(v_email, '@', 2) <> all (public.allowed_signup_domains()) then
+    return null;
+  end if;
+
+  v_role := case when exists (select 1 from public.users_access) then public.domain_default_role() else 'owner' end;
+
+  insert into public.users_access (user_id, email, full_name, role)
+  values (
+    v_user.id,
+    v_email,
+    coalesce(v_user.raw_user_meta_data ->> 'full_name', v_user.raw_user_meta_data ->> 'name'),
+    v_role
+  )
+  on conflict (email) do update set user_id = excluded.user_id
+  returning role into v_role;
+
+  return v_role;
+end;
+$$;
+
+-- Fires when a user confirms their email (email/password sign-ups).
+create or replace function public.handle_user_confirmed()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.grant_domain_access(new.id);
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_confirmed on auth.users;
+create trigger on_auth_user_confirmed
+  after update of email_confirmed_at on auth.users
+  for each row
+  when (old.email_confirmed_at is null and new.email_confirmed_at is not null)
+  execute function public.handle_user_confirmed();
+
+-- Called by the app when a signed-in user has no access row yet (safety net).
+create or replace function public.claim_my_access()
+returns text
+language sql
+security definer
+set search_path = ''
+as $$
+  select public.grant_domain_access(auth.uid());
+$$;
+
+revoke all on function public.grant_domain_access(uuid) from public, anon, authenticated;
+revoke all on function public.claim_my_access() from public, anon;
+grant execute on function public.claim_my_access() to authenticated;
 
 
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -557,3 +672,9 @@ where not exists (select 1 from public.users_access)
   and u.email is not null
 order by u.created_at
 limit 1;
+
+-- Give every already-confirmed company-domain user access.
+select public.grant_domain_access(u.id)
+from auth.users u
+where u.email_confirmed_at is not null
+order by u.created_at;
